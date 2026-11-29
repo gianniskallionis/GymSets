@@ -21,14 +21,23 @@ function AddSetComp( {onAddSet,token,exercisesList}){
                   setKg("");
                     setReps("");} } }
 
+ const exercise = exercisesList.find( ex=> String(ex.id)===String(selectedExerciseId) );
+
     return (<div>
 
     <select value={selectedExerciseId} //dropdown menu that shows the exercises that exist to add in the workout
    onChange={ (event)=>    setSelectedExerciseId(event.target.value)  } > {/*event.target.value returns String */}
    <option value=""> {"select exercise"} </option>
      {    exercisesList.map( ex=>(
-            <option key={ex.id} value={ex.id}> {ex.name} </option> )) }
+
+            <option key={ex.id} value={ex.id}> {ex.name}
+
+                </option> )) }
        </select>
+       {exercise &&
+        <p> Primary Muscle: {exercise.primaryMuscle}
+            <br/> Secondary Muscles:{exercise.listOfSecondaries.join(", ") }
+            </p>  }
 
       <input type="number" value={kg} placeholder="kg" onChange ={ (event)=>setKg(event.target.value) } />
       <input type="number" value={reps} placeholder="reps" onChange= {(event)=>setReps(event.target.value)} />

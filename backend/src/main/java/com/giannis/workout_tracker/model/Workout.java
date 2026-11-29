@@ -28,9 +28,9 @@ public class Workout {
     public String getName(){return name;}
 
     public void setName(String name){
-        if(name!=null){this.name=name;}
+        if(name!=null &&!name.isBlank() &&name.length()<=30){this.name=name;}
         else{this.name="workout";}
-    }
+    }   
 
 
     // cascade is what happens to childen entities when a father entity is altered

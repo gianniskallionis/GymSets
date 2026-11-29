@@ -46,16 +46,12 @@ public class WorkoutController {
         User userOfWorkout=userRepository.findByUsername(authentication.getName())
                 .orElseThrow(()->new IllegalArgumentException("user with this username does not exist"))  ;
 
-
-
         Workout workoutCreated=new Workout(request.name(),request.year(), request.month(), request.day()); // we create a new workout with the date
         workoutCreated.setUser(userOfWorkout);// we save the user into the workout before we save it in the DB
         workoutCreated=workoutRepository.save(workoutCreated); // we save it in the DB
 
         return new WorkoutResponse(workoutCreated.getName(),workoutCreated.getId(), workoutCreated.getDate().getYear() ,workoutCreated.getDate().getMonthValue()
                 , workoutCreated.getDate().getDayOfMonth());  // we return a workout object witht the id and the date
-
-
 
     }
 
