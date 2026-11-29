@@ -41,6 +41,7 @@ const [loginFlag,setLoginFlag]=useState("")
 const [date,setDate]=useState("");
 const [setsList,setSetsList]=useState([]);
 const navigate=useNavigate();
+const [loading,setLoading]=useState(false);
 
 
 /**the header "Content-Type": "application/json" means the type of content(body) of what we send is JSON
@@ -118,9 +119,9 @@ const handleCreateWorkout=async (name)=> {
                 setWorkoutId(dto_response.id);
                 console.log(dto_response);
                 handleWorkoutsList(); /*everytime i create a workout the list of workouts  gets updated */
-                  navigate(`/workouts/${dto_response.id}`)
+                  navigate(`/workouts/${dto_response.id}`);return true;
                 } }
-         catch (e){onFetchError(e); } }
+         catch (e){onFetchError(e);return e.status; } }
 
 
 /** to add a set to a workout we need : the exercise(id) the reps and the kg , we already have them as variables  */
@@ -219,7 +220,7 @@ async function handleGetVolume(id){
     }
 
         useEffect ( ()=> { if (token){
-            handleWorkoutsList();
+            loadData();
             }
             },[token]) /*everytime a user LOGS IN  it  returns the list of workouts */
 
@@ -240,6 +241,19 @@ async function handleGetVolume(id){
       } },[token])
 
 
+  async function loadData(){
+      setLoading(true);
+      try{
+        await handleWorkoutsList()
+          }
+            finally {
+                     setLoading(false);}  }
+
+
+
+
+
+
 return(
 <div>
 
@@ -257,7 +271,7 @@ return(
                    : <Navigate to="/login" replace /> } />
 
               <Route path="/workouts"
-                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout}
+                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout} loading={loading}
                 date={date} setDate={setDate}   />
                 :  <Navigate to="/login" replace />   } />
 

@@ -28,7 +28,8 @@ public class Workout {
     public String getName(){return name;}
 
     public void setName(String name){
-        if(name!=null &&!name.isBlank() &&name.length()<=30){this.name=name;}
+        if(name.length()>30){throw new IllegalArgumentException("Name is over 30 characters");}
+        if(!name.isBlank()){this.name=name;}
         else{this.name="workout";}
     }   
 
