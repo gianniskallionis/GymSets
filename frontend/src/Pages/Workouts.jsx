@@ -1,6 +1,14 @@
 import {Link} from "react-router";
 import {useState } from "react";
-
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
+import CircularProgress from "@mui/material/CircularProgress";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 
 
 function WorkoutsPage({workoutsList,handleCreateWorkout ,date ,setDate,loading}){
@@ -17,30 +25,36 @@ else if (result===400){setMsg("name of the workout can not be over 30 characters
 
 
 
-return (<div>
-     {msg && <p>{msg}</p> }
-     <input
+return(  <Container maxWidth="sm">
+
+
+     <Stack spacing={2}>  {/*gives space between its children */}
+           {msg && <Alert severity="error">{msg}</Alert> }
+     <TextField label="Text"
                              type="text" // the types are: text,email,password,number,tel,search,url
                              value={name}
                              onChange={  (event)=> setName(event.target.value)   }
                              placeholder="workout name"
                              />
-            <button onClick={()=> handleCreateWithMsg(name)}>
+            <Button variant="contained" onClick={()=> handleCreateWithMsg(name)}>
                                             Start a workout
-                                        </button>
+                                        </Button>
 
-<input  type ="date" value={date} placeholder="date" onChange ={ (event)=>setDate(event.target.value) }  />
-{loading ? <p> loading </p> :
-              <ul>
-                {/* we use ()=> so onClick doesnt automatically start without the ()=> the functs starts automatically*/}
-                  { workoutsList.map(  wk=>   <li key={wk.id}    >
-                      <Link to ={`/workouts/${wk.id}`}>
-                       {wk.name}   {wk.id} {wk.year}-{wk.month}-{wk.day} </Link>
+<TextField label="Date"  type ="date" value={date} placeholder="date" onChange ={ (event)=>setDate(event.target.value) }
+       slotProps={{ inputLabel:{shrink: true} }}
+    />
+{loading ?  <CircularProgress /> :
+              <List>
+                                                                                   {/* we use ()=> so onClick doesnt automatically start without the ()=> the functs starts automatically*/}
+                  { workoutsList.map(  wk=>
+                      <ListItemButton key={wk.id} component={Link} to={`/workouts/${wk.id}`}>
 
-                      </li>    )}
-              </ul>     }
+                      <ListItemText primary={wk.name} secondary= { ` ${wk.year}-${wk.month}-${wk.day}` }    />
+                      </ListItemButton>    )           }
 
-   </div> )
+              </List>     }
+                </Stack>
+     </Container> )
 
 
 
