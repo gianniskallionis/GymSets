@@ -26,16 +26,16 @@ const  handleSubmitRegister=  async()=>{
 
          <Container maxWidth="sm">
              <Stack spacing={2}>
-             <TextField label="Text"
+             <TextField label="Username"
              type="text" // the types are: text,email,password,number,tel,search,url
              value={username}
              onChange={  (event)=> setUsername(event.target.value)   }
-             placeholder="Username"
+
              />
             <TextField label="password"
             type="password"
             value={password}
-            placeholder="password"
+
             onChange={ (event)=> setPassword(event.target.value)   }
             />
             <Button  variant="contained" onClick={handleSubmitRegister}>
@@ -62,11 +62,11 @@ function LoginComp({onLogin,loginFlag}){
         return(
                      <Container maxWidth="sm">
                      <Stack spacing={2}>
-             <TextField label="Text"
+             <TextField label="Username"
                          type="text" // the types are: text,email,password,number,tel,search,url
                          value={username}
                          onChange={  (event)=> setUsername(event.target.value)   }
-                         placeholder="Username"
+
                          />
                         <TextField label="Password"
                         type="password"
