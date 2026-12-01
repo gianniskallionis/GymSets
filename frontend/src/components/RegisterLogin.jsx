@@ -1,6 +1,9 @@
 import {useState } from "react"
-
-
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
 function RegisterComp ({onRegister}) {
 
 
@@ -21,24 +24,26 @@ const  handleSubmitRegister=  async()=>{
 
     return (
 
-         <div>
-             <input
+         <Container maxWidth="sm">
+             <Stack spacing={2}>
+             <TextField label="Text"
              type="text" // the types are: text,email,password,number,tel,search,url
              value={username}
              onChange={  (event)=> setUsername(event.target.value)   }
              placeholder="Username"
              />
-            <input
+            <TextField label="password"
             type="password"
             value={password}
             placeholder="password"
             onChange={ (event)=> setPassword(event.target.value)   }
             />
-            <button onClick={handleSubmitRegister}>
+            <Button  variant="contained" onClick={handleSubmitRegister}>
                 Register
-            </button>
+            </Button>
 
-             </div>  )
+               </Stack>
+             </Container>  )
     }
 
 function LoginComp({onLogin,loginFlag}){
@@ -55,25 +60,26 @@ function LoginComp({onLogin,loginFlag}){
             } } }
 
         return(
-                    <div>
-             <input
+                     <Container maxWidth="sm">
+                     <Stack spacing={2}>
+             <TextField label="Text"
                          type="text" // the types are: text,email,password,number,tel,search,url
                          value={username}
                          onChange={  (event)=> setUsername(event.target.value)   }
                          placeholder="Username"
                          />
-                        <input
+                        <TextField label="Password"
                         type="password"
                         value={password}
                         placeholder="password"
                         onChange={ (event)=> setPassword(event.target.value)   }
                         />
-                <button onClick={handleSubmitLogin}>
+                <Button  variant="contained" onClick={handleSubmitLogin}>
                                 Login
-                            </button>
-                               <div>{loginFlag==="true" && <p> Username or Password is incorrect</p>} </div>
-
-                    </div>   )
+                            </Button>
+                               {loginFlag==="true" && <Alert severity="error">incorrect username or password </Alert>}
+                    </Stack>
+                    </Container>   )
 
 
     }
