@@ -1,5 +1,13 @@
-
+import MenuItem from '@mui/material/MenuItem';
 import {useState } from "react";
+import TextField from "@mui/material/TextField"
+import Typography from '@mui/material/Typography';
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemButton from "@mui/material/ListItemButton";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
 
 function AddSetComp( {onAddSet,token,exercisesList}){
   const [selectedExerciseId,setSelectedExerciseId]=useState("");
@@ -23,30 +31,31 @@ function AddSetComp( {onAddSet,token,exercisesList}){
 
  const exercise = exercisesList.find( ex=> String(ex.id)===String(selectedExerciseId) );
 
-    return (<div>
 
-    <select value={selectedExerciseId} //dropdown menu that shows the exercises that exist to add in the workout
+    return (<Stack spacing={2}>
+
+    <TextField select  value={selectedExerciseId} //dropdown menu that shows the exercises that exist to add in the workout
    onChange={ (event)=>    setSelectedExerciseId(event.target.value)  } > {/*event.target.value returns String */}
-   <option value=""> {"select exercise"} </option>
+   <MenuItem value=""> {"select exercise"} </MenuItem>
      {    exercisesList.map( ex=>(
 
-            <option key={ex.id} value={ex.id}> {ex.name}
+            <MenuItem  key={ex.id} value={ex.id}> {ex.name}
 
-                </option> )) }
-       </select>
+                </MenuItem > )) }
+       </TextField>
        {exercise &&
-        <p> Primary Muscle: {exercise.primaryMuscle}
+        <Typography variant="body2"> Primary Muscle: {exercise.primaryMuscle}
             <br/> Secondary Muscles:{exercise.listOfSecondaries.join(", ") }
-            </p>  }
+            </Typography>  }
 
-      <input type="number" value={kg} placeholder="kg" onChange ={ (event)=>setKg(event.target.value) } />
-      <input type="number" value={reps} placeholder="reps" onChange= {(event)=>setReps(event.target.value)} />
+      <TextField label="kg" type="number" value={kg}  onChange ={ (event)=>setKg(event.target.value) } />
+      <TextField label="reps" type="number" value={reps}  onChange= {(event)=>setReps(event.target.value)} />
 
-    <button onClick={handleSubmitAddSet}>
+    <Button variant="contained" onClick={handleSubmitAddSet}>
         add a set
-        </button>
+        </Button>
 
-        </div> )}
+        </Stack> )}
 
 
 
@@ -54,17 +63,16 @@ function AddSetComp( {onAddSet,token,exercisesList}){
 
 
 
-        return ( <div>
+        return ( <Stack spacing={2}>
             {/* SHOWS THE LIST OF THE SETS OF AN EXERCISE  */}
-                              <ul>
+                              <List>
                                   {   setsList.map (set =>  /* we find the exercise                            .we get its name         */
-                                      <li key={set.setId}> {exercisesList.find( (e)=> e.id=== set.exerciseId )  ?.name } kg:{set.kg} reps:{set.reps}
-                                          <button onClick={()=>onDeleteSet(set)}> Delete set </button>     </li>  )   } </ul>
+                                      <ListItem key={set.setId}>
+                                          <ListItemText primary={exercisesList.find( (e)=> e.id=== set.exerciseId )  ?.name }
+                                          secondary={`kg:${set.kg} reps:${set.reps}`} />
+                                          <ListItemButton onClick={()=>onDeleteSet(set)}> Delete set </ListItemButton>     </ListItem>  )   } </List>
                                       {/*we use()=> so the function starts only when activated */}
-                </div> )
-
-
-
+                </Stack> )
             }
 
 
