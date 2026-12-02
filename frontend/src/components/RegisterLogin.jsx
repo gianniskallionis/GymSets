@@ -46,9 +46,10 @@ const  handleSubmitRegister=  async()=>{
              </Container>  )
     }
 
-function LoginComp({onLogin,loginFlag}){
+function LoginComp({onLogin}){
     const [username,setUsername]= useState("");
     const [password,setPassword]= useState("");
+    const [loginFlag,setLoginFlag]=useState(false);
 
     const  handleSubmitLogin=  async()=>{
         if(username &&password){
@@ -57,7 +58,8 @@ function LoginComp({onLogin,loginFlag}){
         if(login_response){
             setUsername("");
             setPassword("");
-            } } }
+            setLoginFlag(false);
+            }else{setLoginFlag(true);} } }
 
         return(
                      <Container maxWidth="sm">
@@ -77,7 +79,7 @@ function LoginComp({onLogin,loginFlag}){
                 <Button  variant="contained" onClick={handleSubmitLogin}>
                                 Login
                             </Button>
-                               {loginFlag==="true" && <Alert severity="error">incorrect username or password </Alert>}
+                               {loginFlag && <Alert severity="error">incorrect username or password </Alert>}
                     </Stack>
                     </Container>   )
 

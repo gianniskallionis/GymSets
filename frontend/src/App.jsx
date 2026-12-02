@@ -37,7 +37,6 @@ const [token,setToken]=useState(localStorage.getItem("token"));
 const [exercisesList,setExercisesList]=useState([]);
 const [workoutId,setWorkoutId]=useState("");
 const [workoutsList,setWorkoutsList]=useState([]);
-const [loginFlag,setLoginFlag]=useState("")
 const [date,setDate]=useState("");
 const [setsList,setSetsList]=useState([]);
 const navigate=useNavigate();
@@ -78,7 +77,6 @@ const handleRegister= async (payload)=> {
             if(dto_response){
                 setToken(dto_response.token);
                 localStorage.setItem("token",dto_response.token);
-                setLoginFlag("false");
                 navigate("/workouts");
                         return true; }/* dto_response is {token: eyjXXXXXXXXXXX} and we need only the eyjxxxxx */
 
@@ -86,7 +84,7 @@ const handleRegister= async (payload)=> {
                 else{console.log("dto response not found");return false;}
           }
          catch (e){
-                        onFetchError(e);setLoginFlag("true"); }return false; }
+                        onFetchError(e); }return false; }
 
 /** it creates an exercise
   the header "Authorization": 'Bearer ${token}' says: authorization : eyjXXXXXXXXXXX
@@ -264,7 +262,7 @@ return(
         element={ token ? <Navigate to="/workouts" replace />:      <RegisterPage handleRegister={handleRegister} />    } />
 
            <Route path="/login"
-           element = {token ? <Navigate to="/workouts" replace />:   <LoginPage onLogin={handleLogin} token={token} loginFlag={loginFlag}/>  }
+           element = {token ? <Navigate to="/workouts" replace />:   <LoginPage onLogin={handleLogin} token={token} />  }
                     />
              <Route path="/exercises"
                  element={ token ?   <ExercisesPage exercisesList={exercisesList} handleAddExercise={handleAddExercise} handleDeleteExercise={handleDeleteExercise}  />

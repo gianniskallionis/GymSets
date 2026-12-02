@@ -1,7 +1,6 @@
 import MenuItem from '@mui/material/MenuItem';
 import {useState } from "react";
 import TextField from "@mui/material/TextField"
-import Typography from '@mui/material/Typography';
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
@@ -33,9 +32,17 @@ function AddSetComp( {onAddSet,token,exercisesList}){
 
 
     return (<Stack spacing={2}>
+{/*dropdown menu that shows the exercises that exist to add in the workout*/}
+    <TextField select helperText={ exercise&&
+        (<>
+        Primary Muscle: {exercise.primaryMuscle}
+        <br />
+       Secondary Muscles:{exercise.listOfSecondaries.join(", ")}
+        </>
+        )}
 
-    <TextField select  value={selectedExerciseId} //dropdown menu that shows the exercises that exist to add in the workout
-   onChange={ (event)=>    setSelectedExerciseId(event.target.value)  } > {/*event.target.value returns String */}
+    value={selectedExerciseId}
+   onChange={ (event)=>    setSelectedExerciseId(event.target.value)  } >
    <MenuItem value=""> {"select exercise"} </MenuItem>
      {    exercisesList.map( ex=>(
 
@@ -43,10 +50,7 @@ function AddSetComp( {onAddSet,token,exercisesList}){
 
                 </MenuItem > )) }
        </TextField>
-       {exercise &&
-        <Typography variant="body2"> Primary Muscle: {exercise.primaryMuscle}
-            <br/> Secondary Muscles:{exercise.listOfSecondaries.join(", ") }
-            </Typography>  }
+
 
       <TextField label="kg" type="number" value={kg}  onChange ={ (event)=>setKg(event.target.value) } />
       <TextField label="reps" type="number" value={reps}  onChange= {(event)=>setReps(event.target.value)} />
