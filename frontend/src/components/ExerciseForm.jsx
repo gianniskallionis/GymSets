@@ -1,6 +1,12 @@
 import muscles from "../Muscles.js";
 import {useState } from "react";
-
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField"
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from '@mui/material/MenuItem';
+import Stack from "@mui/material/Stack";
 function  ExerciseFormComp({onAddExercise}) {
 
 
@@ -30,46 +36,47 @@ const handleAddSecondary = ()=>{
 
 
 
-return (<div>
-
-<input
+return (
+    <Stack spacing={2}>
+<TextField label="name of the exercise"
     type="text"
     value={exerciseName}
-    placeholder="name of the exercise"
     onChange= { (event)=> setExerciseName(event.target.value) } />
 
 
-    <select  // select requires <option> also select creates a dropdown menu
+    <TextField select
+
      value={primaryMuscle} // what is shown in the dropdown menu , comes from primaryMuscle
      onChange= {  (event)=> setPrimaryMuscle(event.target.value) }    >
-     <option  value=""> {"select muscle"} </option>
+     <MenuItem  value=""> {"select muscle"} </MenuItem >
      {muscles.map( muscle=>(  // creates an option for every item in the array muscles
-         <option key={muscle} value={muscle} >
+         <MenuItem  key={muscle} value={muscle} >
              {muscle}
-        </option> ))}
-    </select>
+        </MenuItem > ))}
+    </TextField>
 
-    <select value={currentSecondary}  //inside the select we only draw , no logic
+    <TextField   select  value={currentSecondary}  //inside the select we only draw , no logic
     onChange = { (event)=> setCurrentSecondary(event.target.value) } >
-    <option value=""> {"select secondary muscles"} </option>
+    <MenuItem  value=""> {"select secondary muscles"} </MenuItem >
    {muscles.map( muscle=>(                                                  // creates an option for every item in the array muscles
-            <option key={muscle} value={muscle}> {muscle}  </option>  // the .map() draws the 17 muscles
+            <MenuItem  key={muscle} value={muscle}> {muscle}  </MenuItem >  // the .map() draws the 17 muscles
          ))}   {/* inside the map we only draw, no logic  */}
 
-      </select>
+      </TextField>
 
-    <button onClick={handleAddSecondary}>
+    <Button  variant="contained" onClick={handleAddSecondary}>
         add a secondary muscle
-        </button>
-       <ul>
-           {secondaryMuscles.map(secM=>   (<li key={secM}>  {secM} </li> )    )  }
-        </ul>
+        </Button>
+       <List>
+           {secondaryMuscles.map(secM=>   (<ListItem key={secM}>
+              <ListItemText  primary={secM}/>   </ListItem>))}
+        </List>
 
 
-    <button onClick={handleSubmit}>
+    <Button  variant="contained" onClick={handleSubmit}>
         add an exercise
-     </button>
-        </div>)
+     </Button>
+        </Stack>)
 
      }
 
