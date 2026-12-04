@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: gymsets
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - gymsets-data:/var/lib/postgresql
+
+volumes:
+  gymsets-data:
