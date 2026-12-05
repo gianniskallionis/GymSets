@@ -51,6 +51,7 @@ public class WorkoutRepositoryTest {
         workout.setUser(user); // setting the user
         //2  ACT
         userRepository.save(user);  // saving the user in the db
+        exerciseBench.setUser(user);
         exerciseRepository.save(exerciseBench); // we need to save the exercise too , not only the workout
         Workout saved = workoutRepository.save(workout); // saving the workout to the db
 

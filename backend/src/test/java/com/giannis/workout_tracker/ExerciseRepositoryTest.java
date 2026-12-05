@@ -2,7 +2,9 @@ package com.giannis.workout_tracker;
 
 import java.util.*;
 import com.giannis.workout_tracker.model.Exercise;
+import com.giannis.workout_tracker.model.User;
 import com.giannis.workout_tracker.repository.ExerciseRepository;
+import com.giannis.workout_tracker.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -21,6 +23,8 @@ public class ExerciseRepositoryTest {
 
     @Autowired
     private ExerciseRepository exerciseRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired  // entity manager is that talks to the DB
     private TestEntityManager entityManager;
@@ -31,9 +35,14 @@ public class ExerciseRepositoryTest {
         Exercise exerciseBench = new Exercise("Bench press", Exercise.Muscles.CHEST,
                 new ArrayList<>(List.of(Exercise.Muscles.TRICEPS, Exercise.Muscles.FRONT_DELTS)));
         // when we give the list in an argument we make a new array list so the list is mutable.
+        User user= new User("giannis","test1234");
 
         //2) Act : do the test.  // the save method is inherited from the JpaRepository  through ExerciseRepository
         // ,it creates a new line in the table in the DB , the new line is the exercise.
+
+        userRepository.save(user);
+
+        exerciseBench.setUser(user);
         Exercise saved= exerciseRepository.save(exerciseBench); // the exercise saved to the DB
 
         // if not forced the manager will delay the writing on the DB, with flush n clear we force the manager
