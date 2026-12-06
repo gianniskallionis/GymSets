@@ -1,6 +1,7 @@
 package com.giannis.workout_tracker.config;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -18,7 +19,8 @@ import java.util.List;
 
 @Configuration
 public class SecurityConfig {
-
+    @Value("${cors.allowed-origin:http://localhost:5173}")
+    private String allowedOrigin;
 
     @Bean  // with @Bean, we make a new PasswordEncoder object and spring keeps it .
     public BCryptPasswordEncoder PasswordEncoder(){
@@ -32,7 +34,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource(){
         CorsConfiguration config= new CorsConfiguration(); // corsConfiguration is the rules that state who  are allowed to talk to the backend
-        config.setAllowedOrigins(List.of("http://localhost:5173") ); // who is allowed to talk to the backend
+        config.setAllowedOrigins(List.of(allowedOrigin) ); // who is allowed to talk to the backend
         config.setAllowedMethods(List.of("GET", "POST" ,"DELETE", "OPTIONS")    ); // what is he allowed to do
         config.setAllowedHeaders(List.of("Content-Type", "Authorization"  )   ); // which headers are allowed
         UrlBasedCorsConfigurationSource source= new UrlBasedCorsConfigurationSource();
