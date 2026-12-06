@@ -131,6 +131,68 @@ class OwnershipTest {
                 .andExpect(content().string(containsString("\"id\":" + exerciseId)));
     }
 
+    @Test
+    void deleteUserTest() throws Exception{
+
+        String tokenK = getTokenByUsername("keep");
+        String tokenD = getTokenByUsername("delete");
+        String workoutBody = "{\"name\":\"push\",\"year\":2026,\"month\":12,\"day\":5}";
+
+
+        MvcResult resultWKeep = mockMvc.perform(post("/workouts")  //  Keep creates a workout
+                        .header("Authorization", "Bearer " + tokenK)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(workoutBody))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        MvcResult resultW = mockMvc.perform(post("/workouts")  //  Delete creates a workout
+                        .header("Authorization", "Bearer " + tokenD)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(workoutBody))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String exerciseBody = "{\"name\":\"Bench press\",\"primaryMuscle\":\"CHEST\",\"listOfSecondaries\":[\"TRICEPS\"]}";
+        MvcResult resultE = mockMvc.perform(post("/exercises") //  Delete creates an exercise
+                        .header("Authorization", "Bearer " + tokenD)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(exerciseBody))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        Number workoutIdD = JsonPath.read(resultW.getResponse().getContentAsString(), "$.id");
+        Number exerciseIdD = JsonPath.read(resultE.getResponse().getContentAsString(), "$.id");
+        Number workoutIdK = JsonPath.read(resultWKeep.getResponse().getContentAsString(), "$.id");
+
+        String setBody = "{\"exerciseId\":" + exerciseIdD + ",\"kg\":50,\"reps\":8}";
+        mockMvc.perform(post("/workouts/" + workoutIdD + "/sets")
+                        .header("Authorization", "Bearer " + tokenD)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(setBody))
+                .andExpect(status().isOk());
+
+
+          mockMvc.perform(delete("/account")   // Delete , deletes his account
+                  .header("Authorization", "Bearer " + tokenD) )
+                  .andExpect(status().isOk());
+
+
+        mockMvc.perform(get("/workouts")
+                        .header("Authorization", "Bearer " + tokenD))
+                .andExpect(status().isUnauthorized()); // Delete, tries to get deleted workouts and gets 401
+
+
+        mockMvc.perform(get("/workouts")
+                        .header("Authorization", "Bearer " + tokenK))
+                .andExpect(status().isOk())  // Keep gets  his own workout
+                .andExpect(content().string(containsString("\"id\":" + workoutIdK)));
+
+
+
+
+    }
+
 
 
 
