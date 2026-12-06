@@ -209,6 +209,16 @@ try{
 
                             onFetchError(e);return e.status; }  }
 
+    async function handleDeleteAccount(){
+        try{
+await fetcher("/account","DELETE",undefined,token);
+    await handleLogOut();
+    return true;
+            }catch (e){
+                onFetchError(e);
+                return false; }
+        }
+
 async function handleGetVolume(id){
     try{
         const dto_response=await fetcher(`/workouts/${id}/volume`,"GET",undefined,token);
@@ -269,7 +279,7 @@ return(
                    : <Navigate to="/login" replace /> } />
 
               <Route path="/workouts"
-                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout} loading={loading}
+                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout} loading={loading} handleDeleteAccount={handleDeleteAccount}
                 date={date} setDate={setDate}   />
                 :  <Navigate to="/login" replace />   } />
 

@@ -11,10 +11,10 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 
 
-function WorkoutsPage({workoutsList,handleCreateWorkout ,date ,setDate,loading}){
+function WorkoutsPage({workoutsList,handleCreateWorkout ,date ,setDate,loading,handleDeleteAccount}){
 
 const [name,setName]=useState("");
-
+const [openDeleteWindow,setOpenDeleteWindow]=useState(false);
 
 const[msg,setMsg]=useState("");
 const handleCreateWithMsg= async() =>{
@@ -53,7 +53,18 @@ return(  <Container maxWidth="sm">
                       </ListItemButton>    )           }
 
               </List>     }
+              <Button color="error" onClick={() => setOpenDeleteWindow(true)}>Delete account</Button>
                 </Stack>
+                <Dialog openDeleteWindow={openDeleteWindow} onClose={() => setOpenDeleteWindow(false)}>
+                    <DialogTitle>DELETE ACCOUNT</DialogTitle>
+                    <DialogContent>
+                        <DialogContentText>Deleting your account will permanently delete all your exercises, workouts and sets </DialogContentText>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setOpenDeleteWindow(false)}>Cancel</Button>
+                        <Button color="error" onClick={handleDeleteAccount}>Confirm</Button>
+                    </DialogActions>
+                </Dialog>
      </Container> )
 
 
