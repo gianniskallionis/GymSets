@@ -64,8 +64,8 @@ const handleRegister= async (payload)=> {
               navigate("/login"); return true;}
             else{console.log("dto response not found");return false;}
                       }
-                     catch (e){
-                                           onFetchError(e); }return false; }
+                     catch (e){ onFetchError(e);   return e.status; }
+                 }
 
  /*   fetch sends username and password  to /auth/login . the first then  takes the answer(status, headers, body)
  keeps only its body and turns it into json

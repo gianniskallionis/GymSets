@@ -16,7 +16,7 @@ const  handleSubmitRegister=  async()=>{
     if(username &&password){
         let payload={ username:username,password:password }
     const register_response= await onRegister(payload)
-    if(register_response){
+    if(register_response===true){
         setUsername("");
         setPassword("");
         } } }

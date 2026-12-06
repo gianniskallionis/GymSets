@@ -60,7 +60,7 @@ return(  <Container maxWidth="sm">
               </List>     }
               <Button color="error" onClick={() => setOpenDeleteWindow(true)}>Delete account</Button>
                 </Stack>
-                <Dialog openDeleteWindow={openDeleteWindow} onClose={() => setOpenDeleteWindow(false)}>
+                <Dialog open={openDeleteWindow} onClose={() => setOpenDeleteWindow(false)}>
                     <DialogTitle>DELETE ACCOUNT</DialogTitle>
                     <DialogContent>
                         <DialogContentText>Deleting your account will permanently delete all your exercises, workouts and sets </DialogContentText>
