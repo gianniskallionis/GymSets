@@ -6,7 +6,9 @@ import AWorkoutPage from "./Pages/AWorkout.jsx"
 import LoginPage from "./Pages/Login.jsx"
 import RegisterPage from "./Pages/Register.jsx"
 import NavBarComp from "./components/NavBar.jsx"
-// for a dynamic list (that changes) you need an id for each element
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { blue, pink } from "@mui/material/colors";
+
 
 const urlHost=import.meta.env.VITE_LOCALURL;
 
@@ -32,7 +34,7 @@ async function fetcher( path,method,body,token){
    }
 
 function App(){
-
+const [theme,setTheme]=useState( localStorage.getItem("theme")|| "blue"  )
 const [token,setToken]=useState(localStorage.getItem("token"));
 const [exercisesList,setExercisesList]=useState([]);
 const [workoutId,setWorkoutId]=useState("");
@@ -259,13 +261,25 @@ async function handleGetVolume(id){
 
 
 
+  const handleChangeTheme =(theme)=>{
+        setTheme(theme);
+        localStorage.setItem("theme",theme);
+
+
+      }
+    const themeUsed= createTheme({
+        palette:{primary: theme==="pink" ?  { main: pink[500] }: { main: blue[500] }  }
+        });
+
+
 
 
 
 return(
+     <ThemeProvider theme={themeUsed}>
 <div>
 
-{token&& <NavBarComp handleLogOut={handleLogOut} />}
+{token&& <NavBarComp handleLogOut={handleLogOut}  theme={theme}    handleChangeTheme={handleChangeTheme}      />}
     <Routes>
 
         <Route path="/register"
@@ -293,7 +307,8 @@ return(
 
            </Routes>
 
- </div> )}
+ </div>
+ </ThemeProvider> )}
 export default App;
 
 
