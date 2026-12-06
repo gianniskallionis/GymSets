@@ -135,6 +135,3 @@ Configuration is read from environment variables:
 | `PORT` | backend | Port Render forwards traffic to (`8080`) |
 | `VITE_LOCALURL` | frontend | Backend address, read at build time |
 
-## Roadmap
-
-- Installable PWA, so it can be added to a phone's home screen.
