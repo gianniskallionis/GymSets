@@ -8,6 +8,7 @@ import RegisterPage from "./Pages/Register.jsx"
 import NavBarComp from "./components/NavBar.jsx"
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { blue, pink } from "@mui/material/colors";
+import ProfilePage from "./Pages/Profile.jsx"
 
 
 const urlHost=import.meta.env.VITE_LOCALURL;
@@ -229,6 +230,16 @@ async function handleGetVolume(id){
         catch(e){ onFetchError(e);return null;  }
     }
 
+async function handleGetWeeklyVolume(){
+    try{
+        const dto_response=await fetcher(`/workouts/weekly-volume`,"GET",undefined,token);
+        return dto_response;
+        }
+    catch(e){ onFetchError(e);return null;  }
+    }
+
+
+
         useEffect ( ()=> { if (token){
             loadData();
             }
@@ -279,7 +290,7 @@ return(
      <ThemeProvider theme={themeUsed}>
 <div>
 
-{token&& <NavBarComp handleLogOut={handleLogOut}  theme={theme}    handleChangeTheme={handleChangeTheme}      />}
+{token&& <NavBarComp   theme={theme}    handleChangeTheme={handleChangeTheme}      />}
     <Routes>
 
         <Route path="/register"
@@ -293,7 +304,7 @@ return(
                    : <Navigate to="/login" replace /> } />
 
               <Route path="/workouts"
-                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout} loading={loading} handleDeleteAccount={handleDeleteAccount}
+                element={ token ? <WorkoutsPage workoutsList={workoutsList} handleCreateWorkout={handleCreateWorkout} loading={loading}
                 date={date} setDate={setDate}   />
                 :  <Navigate to="/login" replace />   } />
 
@@ -302,6 +313,12 @@ return(
                   exercisesList={exercisesList} setsList={setsList}  handleAddSet={handleAddSet} token={token}
                     handleLeaveWorkout={handleLeaveWorkout}   handleDeleteWorkout={handleDeleteWorkout} handleGetVolume={handleGetVolume}  workoutsList={workoutsList}   />
                     :   <Navigate to="/login" replace /> } />
+
+                 <Route path="/profile"
+                 element={token ? <ProfilePage handleGetWeeklyVolume={handleGetWeeklyVolume} handleLogOut={handleLogOut}  handleDeleteAccount ={handleDeleteAccount}/>
+
+                      :   <Navigate to="/login" replace /> } />
+
 
                     <Route path="*" element={ token ? <Navigate to="/workouts" replace />   :  <Navigate to="/login" replace />   } />
 

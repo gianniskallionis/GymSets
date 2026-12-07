@@ -51,13 +51,17 @@ return ( <Container maxWidth="sm">
       Get  volume
       </Button>
 
-  { volume &&
-      ( <List>
-          {Object.entries(volume).map( ([k, v]) =>(
-          <ListItem key={k}>
-              <ListItemText primary={ `${k}: ${v.toFixed(2)}` } />
-            </ListItem>) )}
-      </List>)}
+  { volume!==null &&(
+ Object.keys(volume).length === 0
+  ? ( <Typography>No sets done !</Typography>)
+         : ( <List>
+                         {Object.entries(volume).map( ([k, v]) =>(
+                         <ListItem key={k}>
+                             <ListItemText primary={ `${k}: ${v.toFixed(2)}` } />
+                           </ListItem>) )}
+                     </List>
+                     )
+         )}
 
 
 

@@ -16,12 +16,14 @@ I built it to learn the Spring Boot + React stack properly, end to end: database
     <th>Workouts</th>
     <th>Workout and volume</th>
     <th>Exercises</th>
+    <th>Profile</th>
   </tr>
   <tr>
     <td><img src="Docs/Screenshots/login.png" width="421" alt="Login page"></td>
     <td><img src="Docs/Screenshots/workouts.png" width="410" alt="List of workouts"></td>
     <td><img src="Docs/Screenshots/workout.png" width="313" alt="A workout with its sets and the volume per muscle"></td>
     <td><img src="Docs/Screenshots/exercises.png" width="430" alt="List of exercises"></td>
+    <td><img src="Docs/Screenshots/profile.png" width="390" alt="Profile page with the weekly volume"></td>
   </tr>
 </table>
 
@@ -31,9 +33,12 @@ I built it to learn the Spring Boot + React stack properly, end to end: database
 - Create exercises with one primary muscle and any number of secondary muscles.
 - Create workouts (today's date or a custom one) and add sets with weight and reps.
 - Volume per muscle for each workout: a set counts as 1 for the primary muscle and 1/3 for each secondary muscle.
+- Weekly volume (Monday to Sunday) on the Profile page, with the same counting.
+- Blue or pink theme, saved in the browser.
 - Every user sees only their own data. Asking for someone else's workout or exercise returns 404, the same as if it did not exist.
 - An exercise that is used in a set cannot be deleted (409).
-- Delete account: removes the user and all their workouts, sets and exercises.
+- Delete account (from the Profile page): removes the user and all their workouts, sets and exercises.
+- Installable as a PWA: it can be added to a phone's home screen and opens full screen. It still needs a connection, because the data comes from the API.
 
 ## Tech stack
 
@@ -42,7 +47,7 @@ I built it to learn the Spring Boot + React stack properly, end to end: database
 | Backend | Java 21, Spring Boot 4.1.2, Spring Security 7, Spring Data JPA (Hibernate 7), Maven |
 | Auth | JWT (JJWT) with a filter, BCrypt |
 | Database | PostgreSQL (Docker locally, Neon in production) |
-| Frontend | React 19, Vite, react-router, MUI |
+| Frontend | React 19, Vite, react-router, MUI, vite-plugin-pwa |
 | Tests | JUnit, MockMvc, H2 for the tests |
 | CI | GitHub Actions |
 | Hosting | Render (backend in Docker, frontend as a static site), Neon |
@@ -92,7 +97,7 @@ cd backend
 ```
 
 - Repository tests.
-- MockMvc tests: requests without a token get 401, a user cannot see or delete another user's workouts and exercises, and deleting an account removes that user's data and leaves other users untouched.
+- MockMvc tests: requests without a token get 401, a user cannot see or delete another user's workouts and exercises, deleting an account removes that user's data and leaves other users untouched, and the weekly volume counts only the current week and only the user's own sets.
 - The tests run on H2 with their own `application.properties`, so they do not need Docker.
 
 GitHub Actions runs `mvn verify` for the backend on every push (`.github/workflows/ci.yml`, Java 21).
@@ -108,6 +113,7 @@ All endpoints except `/auth/**` need the header `Authorization: Bearer <token>`.
 | POST | `/workouts` | Create a workout |
 | GET | `/workouts` | List my workouts |
 | DELETE | `/workouts/{id}` | Delete a workout and its sets |
+| GET | `/workouts/weekly-volume` | Sets per muscle for the current week (Monday to Sunday) |
 | GET | `/workouts/{id}/volume` | Sets per muscle for a workout |
 | POST | `/workouts/{id}/sets` | Add a set to a workout |
 | GET | `/workouts/{id}/sets` | List the sets of a workout |
@@ -134,4 +140,3 @@ Configuration is read from environment variables:
 | `CORS_ALLOWED_ORIGIN` | backend | Frontend address allowed by CORS (defaults to `http://localhost:5173`) |
 | `PORT` | backend | Port Render forwards traffic to (`8080`) |
 | `VITE_LOCALURL` | frontend | Backend address, read at build time |
-

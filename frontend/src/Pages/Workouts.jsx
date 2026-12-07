@@ -9,17 +9,13 @@ import CircularProgress from "@mui/material/CircularProgress";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogActions from "@mui/material/DialogActions";
 
 
-function WorkoutsPage({workoutsList,handleCreateWorkout ,date ,setDate,loading,handleDeleteAccount}){
+
+function WorkoutsPage({workoutsList,handleCreateWorkout ,date ,setDate,loading}){
 
 const [name,setName]=useState("");
-const [openDeleteWindow,setOpenDeleteWindow]=useState(false);
+
 
 const[msg,setMsg]=useState("");
 const handleCreateWithMsg= async() =>{
@@ -58,18 +54,9 @@ return(  <Container maxWidth="sm">
                       </ListItemButton>    )           }
 
               </List>     }
-              <Button color="error" onClick={() => setOpenDeleteWindow(true)}>Delete account</Button>
+
                 </Stack>
-                <Dialog open={openDeleteWindow} onClose={() => setOpenDeleteWindow(false)}>
-                    <DialogTitle>DELETE ACCOUNT</DialogTitle>
-                    <DialogContent>
-                        <DialogContentText>Deleting your account will permanently delete all your exercises, workouts and sets </DialogContentText>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setOpenDeleteWindow(false)}>Cancel</Button>
-                        <Button color="error" onClick={handleDeleteAccount}>Confirm</Button>
-                    </DialogActions>
-                </Dialog>
+
      </Container> )
 
 
