@@ -18,6 +18,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
+import jakarta.transaction.Transactional;
+import java.time.LocalDate;
 
 @RestController       // all the returns inside the class goes to the client as Json ( through the api)
 @RequestMapping("/workouts") // all methods in the class communicate with the api through the common /workouts
@@ -165,6 +167,22 @@ public class WorkoutController {
             Workout workout=returnWorkout(id,authentication.getName());
             workoutRepository.delete(workout);
         }
+    @PostMapping("/{id}/repeat")
+    @Transactional
+    public WorkoutResponse repeatWorkout(@PathVariable Long id, Authentication authentication) {
+        Workout source = returnWorkout(id, authentication.getName());
+        User user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalArgumentException("user with this username does not exist"));
+        LocalDate today = LocalDate.now();
+        Workout copy = new Workout(source.getName(), today.getYear(), today.getMonthValue(), today.getDayOfMonth());
+        copy.setUser(user);
+        for (WorkoutSet s : source.getSets()) {
+            copy.addSet(new WorkoutSet(s.getExercise(), s.getKg(), s.getReps()));
+        }
+        copy = workoutRepository.save(copy);
+        return new WorkoutResponse(copy.getName(), copy.getId(), copy.getDate().getYear(),
+                copy.getDate().getMonthValue(), copy.getDate().getDayOfMonth());
+    }
 
 
 

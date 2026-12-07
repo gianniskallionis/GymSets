@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.giannis.workout_tracker.dto.UpdateWorkoutSetRequest;
+import com.giannis.workout_tracker.dto.WorkoutSetResponse;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.NoSuchElementException;
 
@@ -28,6 +32,15 @@ public class WorkoutSetController {
             workoutSetRepository.deleteById(setId);
             // finds the workoutSet from the repo  using its id and it deletes it
         }
+    @PutMapping("/{setId}")
+    public WorkoutSetResponse updateWorkoutSet(@PathVariable Long setId, @RequestBody UpdateWorkoutSetRequest request, Authentication authentication) {
+        WorkoutSet set = workoutSetRepository.findByIdAndWorkoutUserUsername(setId, authentication.getName())
+                .orElseThrow(() -> new NoSuchElementException("Set " + setId + " not found"));
+        set.setKg(request.kg());
+        set.setReps(request.reps());
+        set = workoutSetRepository.save(set);
+        return new WorkoutSetResponse(set.getId(), set.getExercise().getId(), set.getKg(), set.getReps());
+    }
 
 
 

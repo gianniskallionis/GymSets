@@ -18,6 +18,7 @@ import static org.hamcrest.Matchers.containsString;
 import java.time.LocalDate;
 import static org.hamcrest.Matchers.closeTo;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -261,6 +262,122 @@ class OwnershipTest {
 
         mockMvc.perform(get("/workouts/weekly-volume")) // without a token
                 .andExpect(status().isUnauthorized());
+    }
+    @Test
+    void updateSetTest() throws Exception {
+        String tokenO = getTokenByUsername("setowner");
+        String tokenI = getTokenByUsername("setintruder");
+
+        MvcResult resultE = mockMvc.perform(post("/exercises")  // owner creates an exercise
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Bench press\",\"primaryMuscle\":\"CHEST\",\"listOfSecondaries\":[\"TRICEPS\"]}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number exerciseId = JsonPath.read(resultE.getResponse().getContentAsString(), "$.id");
+
+        MvcResult resultW = mockMvc.perform(post("/workouts") // owner creates a workout
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"push\",\"year\":2026,\"month\":12,\"day\":5}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number workoutId = JsonPath.read(resultW.getResponse().getContentAsString(), "$.id");
+
+        MvcResult resultS = mockMvc.perform(post("/workouts/" + workoutId + "/sets") // owner creates a set
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"exerciseId\":" + exerciseId + ",\"kg\":50,\"reps\":8}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number setId = JsonPath.read(resultS.getResponse().getContentAsString(), "$.setId");
+
+        mockMvc.perform(put("/sets/" + setId) //  owner changes his set
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kg\":60,\"reps\":10}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kg").value(60.0))
+                .andExpect(jsonPath("$.reps").value(10));
+
+        mockMvc.perform(get("/workouts/" + workoutId + "/sets") // the change is saved
+                        .header("Authorization", "Bearer " + tokenO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].kg").value(60.0))
+                .andExpect(jsonPath("$[0].reps").value(10));
+
+        mockMvc.perform(put("/sets/" + setId) // another user cannot change it
+                        .header("Authorization", "Bearer " + tokenI)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kg\":1,\"reps\":1}"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(put("/sets/" + setId) // negative weight is rejected
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kg\":-5,\"reps\":10}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void repeatWorkoutTest() throws Exception {
+        String tokenO = getTokenByUsername("repeatowner");
+        String tokenI = getTokenByUsername("repeatintruder");
+
+        MvcResult resultE = mockMvc.perform(post("/exercises")  // owner creates an exercise
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Bench press\",\"primaryMuscle\":\"CHEST\",\"listOfSecondaries\":[\"TRICEPS\"]}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number exerciseId = JsonPath.read(resultE.getResponse().getContentAsString(), "$.id");
+
+        MvcResult resultW = mockMvc.perform(post("/workouts") // owner creates a workout
+                        .header("Authorization", "Bearer " + tokenO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"push\",\"year\":2026,\"month\":1,\"day\":5}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number workoutId = JsonPath.read(resultW.getResponse().getContentAsString(), "$.id");
+
+        for (String setBody : new String[]{    // owner creates 2 sets
+                "{\"exerciseId\":" + exerciseId + ",\"kg\":50,\"reps\":8}",
+                "{\"exerciseId\":" + exerciseId + ",\"kg\":60,\"reps\":6}"}) {
+            mockMvc.perform(post("/workouts/" + workoutId + "/sets")
+                            .header("Authorization", "Bearer " + tokenO)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(setBody))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/workouts/" + workoutId + "/repeat") // another user cannot repeat it
+                        .header("Authorization", "Bearer " + tokenI))
+                .andExpect(status().isNotFound());
+
+        LocalDate today = LocalDate.now();
+        MvcResult resultR = mockMvc.perform(post("/workouts/" + workoutId + "/repeat") // owner repeats the creation of the workout
+                        .header("Authorization", "Bearer " + tokenO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("push"))
+                .andExpect(jsonPath("$.year").value(today.getYear()))
+                .andExpect(jsonPath("$.month").value(today.getMonthValue()))
+                .andExpect(jsonPath("$.day").value(today.getDayOfMonth()))
+                .andReturn();
+        Number newId = JsonPath.read(resultR.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(get("/workouts/" + newId + "/sets") // the copy has the same two sets
+                        .header("Authorization", "Bearer " + tokenO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].kg").value(50.0))
+                .andExpect(jsonPath("$[0].reps").value(8))
+                .andExpect(jsonPath("$[1].kg").value(60.0))
+                .andExpect(jsonPath("$[1].reps").value(6));
+
+        mockMvc.perform(get("/workouts/" + workoutId + "/sets") // the original is untouched
+                        .header("Authorization", "Bearer " + tokenO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
 
