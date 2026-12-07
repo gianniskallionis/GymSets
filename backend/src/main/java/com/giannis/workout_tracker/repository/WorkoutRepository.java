@@ -3,6 +3,7 @@ package com.giannis.workout_tracker.repository;
 import com.giannis.workout_tracker.model.Workout;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface WorkoutRepository  extends JpaRepository<Workout,Long> {
@@ -16,4 +17,5 @@ public interface WorkoutRepository  extends JpaRepository<Workout,Long> {
      */
     List<Workout> findByUserUsername(String username);
         // we find the workouts of the user
+        List<Workout> findByUserUsernameAndDateBetween(String name, LocalDate from, LocalDate to);
 }

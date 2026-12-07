@@ -13,10 +13,11 @@ import com.giannis.workout_tracker.repository.WorkoutSetRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.security.Key;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.*;
 
 @RestController       // all the returns inside the class goes to the client as Json ( through the api)
 @RequestMapping("/workouts") // all methods in the class communicate with the api through the common /workouts
@@ -96,6 +97,22 @@ public class WorkoutController {
 
     }
 
+
+    @GetMapping("/weekly-volume")
+    public Map<Exercise.Muscles,Double> getWeeklyVolume(Authentication authentication ){
+        LocalDate start = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate end = start.plusDays(6);
+
+        Map<Exercise.Muscles, Double> weeklyVolume = new EnumMap<>(Exercise.Muscles.class);
+        for (Workout w: workoutRepository.findByUserUsernameAndDateBetween(authentication.getName(),start,end)) { // FOR EVERY WORKOUT
+            for (Map.Entry<Exercise.Muscles, Double> e :  w.volume().entrySet()) {                              // FOR EVERY MUSCLE
+                weeklyVolume.merge(e.getKey(), e.getValue(), Double::sum);                                      // SUM ITS VOLUME
+            }
+        }return weeklyVolume;
+    }
+
+
+
     @GetMapping ("/{id}/sets")
     public List<WorkoutSetResponse> getSetsOfWorkout (@PathVariable Long id,Authentication authentication ){
         List <WorkoutSetResponse> listOfSets= new ArrayList<>(); /*we create an empty list that we will put Sets in */
@@ -148,6 +165,7 @@ public class WorkoutController {
             Workout workout=returnWorkout(id,authentication.getName());
             workoutRepository.delete(workout);
         }
+
 
 
 
