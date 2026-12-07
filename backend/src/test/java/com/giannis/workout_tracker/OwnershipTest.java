@@ -15,7 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.hamcrest.Matchers.containsString;
-
+import java.time.LocalDate;
+import static org.hamcrest.Matchers.closeTo;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -191,6 +193,74 @@ class OwnershipTest {
 
 
 
+    }
+    @Test
+    void weeklyVolumeTest() throws Exception {
+        String tokenU = getTokenByUsername("weeklyuser");
+        String tokenO = getTokenByUsername("weeklyother");
+
+        String exerciseBody = "{\"name\":\"Bench press\",\"primaryMuscle\":\"CHEST\",\"listOfSecondaries\":[\"TRICEPS\"]}";
+        MvcResult resultE = mockMvc.perform(post("/exercises")  // creates an exercise
+                        .header("Authorization", "Bearer " + tokenU)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(exerciseBody))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number exerciseId = JsonPath.read(resultE.getResponse().getContentAsString(), "$.id");
+
+        LocalDate today = LocalDate.now();
+        LocalDate old = today.minusDays(8); // always before the current week
+        String todayBody = "{\"name\":\"thisweek\",\"year\":%d,\"month\":%d,\"day\":%d}" // Today's date
+                .formatted(today.getYear(), today.getMonthValue(), today.getDayOfMonth());
+        String oldBody = "{\"name\":\"oldweek\",\"year\":%d,\"month\":%d,\"day\":%d}"  // Old date
+                .formatted(old.getYear(), old.getMonthValue(), old.getDayOfMonth());
+
+        MvcResult resultToday = mockMvc.perform(post("/workouts") // create a workout for today
+                        .header("Authorization", "Bearer " + tokenU)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(todayBody))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number todayWorkoutId = JsonPath.read(resultToday.getResponse().getContentAsString(), "$.id");
+
+        MvcResult resultOld = mockMvc.perform(post("/workouts")  // creating an OLD workout ( doesn't count in weekly volume)
+                        .header("Authorization", "Bearer " + tokenU)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(oldBody))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number oldWorkoutId = JsonPath.read(resultOld.getResponse().getContentAsString(), "$.id");
+
+        String setBody = "{\"exerciseId\":" + exerciseId + ",\"kg\":50,\"reps\":8}";
+
+        for (int i = 0; i < 2; i++) { // 2 sets in this week's workout
+            mockMvc.perform(post("/workouts/" + todayWorkoutId + "/sets")
+                            .header("Authorization", "Bearer " + tokenU)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(setBody))
+                    .andExpect(status().isOk());
+        }
+        for (int i = 0; i < 3; i++) { // 3 sets in the old workout, they must not be counted
+            mockMvc.perform(post("/workouts/" + oldWorkoutId + "/sets")
+                            .header("Authorization", "Bearer " + tokenU)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(setBody))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/workouts/weekly-volume") // only the 2 sets of this week: chest 2, triceps 2/3
+                        .header("Authorization", "Bearer " + tokenU))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.CHEST").value(2.0))
+                .andExpect(jsonPath("$.TRICEPS").value(closeTo(2.0 / 3, 0.0001)));
+
+        mockMvc.perform(get("/workouts/weekly-volume") // another user has no data, so he gets an empty result
+                        .header("Authorization", "Bearer " + tokenO))
+                .andExpect(status().isOk())
+                .andExpect(content().string("{}"));
+
+        mockMvc.perform(get("/workouts/weekly-volume")) // without a token
+                .andExpect(status().isUnauthorized());
     }
 
 
