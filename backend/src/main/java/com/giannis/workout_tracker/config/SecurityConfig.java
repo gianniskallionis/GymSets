@@ -35,7 +35,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(){
         CorsConfiguration config= new CorsConfiguration(); // corsConfiguration is the rules that state who  are allowed to talk to the backend
         config.setAllowedOrigins(List.of(allowedOrigin) ); // who is allowed to talk to the backend
-        config.setAllowedMethods(List.of("GET", "POST" ,"DELETE", "OPTIONS")    ); // what is he allowed to do
+        config.setAllowedMethods(List.of("GET", "POST" , "PUT","DELETE", "OPTIONS")    ); // what is he allowed to do
         config.setAllowedHeaders(List.of("Content-Type", "Authorization"  )   ); // which headers are allowed
         UrlBasedCorsConfigurationSource source= new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**",config);  // the config with the 3 rules   stated above work for all endpoints

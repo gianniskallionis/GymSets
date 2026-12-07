@@ -203,6 +203,36 @@ try{
              catch (e){
                             onFetchError(e); }
         }
+
+    async function handleUpdateSet(setId, payload){
+            try{
+                await fetcher(`/sets/${setId}`,"PUT",payload,token);
+                await handleSetsList();
+                return true;
+            }
+            catch (e){
+                onFetchError(e);
+                return false;
+            }
+        }
+
+        async function handleRepeatWorkout(id){
+            try{
+                const dto_response = await fetcher(`/workouts/${id}/repeat`,"POST",undefined,token);
+                if (dto_response){
+                    setWorkoutId(dto_response.id);
+                    await handleWorkoutsList();
+                    navigate(`/workouts/${dto_response.id}`);
+                    return true;
+                }
+                return false;
+            }
+            catch (e){
+                onFetchError(e);
+                return false;
+            }
+        }
+
     async function handleDeleteExercise(id){
 try{
      await fetcher(`/exercises/${id}`,"DELETE",undefined,token);
@@ -309,7 +339,7 @@ return(
                 :  <Navigate to="/login" replace />   } />
 
                 <Route path="/workouts/:id"
-                  element={  token ? <AWorkoutPage setWorkoutId={setWorkoutId} handleDeleteSet={handleDeleteSet}
+                  element={  token ? <AWorkoutPage setWorkoutId={setWorkoutId} handleDeleteSet={handleDeleteSet} handleUpdateSet={handleUpdateSet} handleRepeatWorkout={handleRepeatWorkout}
                   exercisesList={exercisesList} setsList={setsList}  handleAddSet={handleAddSet} token={token}
                     handleLeaveWorkout={handleLeaveWorkout}   handleDeleteWorkout={handleDeleteWorkout} handleGetVolume={handleGetVolume}  workoutsList={workoutsList}   />
                     :   <Navigate to="/login" replace /> } />

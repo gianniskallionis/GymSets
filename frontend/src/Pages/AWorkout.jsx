@@ -1,6 +1,6 @@
 import { useParams} from "react-router";
 import {useEffect,useState  } from "react";
-import {AddSetComp,ShowSetsComp} from "../components/SetsForm.jsx"
+import {AddSetComp,SetsListComp} from "../components/SetsForm.jsx"
 import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -11,7 +11,8 @@ import ListItemText from '@mui/material/ListItemText';
 
 
 
-function AWorkoutPage({setWorkoutId,handleDeleteSet,exercisesList,setsList,handleAddSet,token,handleLeaveWorkout,handleDeleteWorkout, handleGetVolume,workoutsList  }){
+function AWorkoutPage({setWorkoutId,handleDeleteSet,exercisesList,setsList,handleAddSet,token,handleLeaveWorkout,handleDeleteWorkout, handleGetVolume,workoutsList,
+    handleUpdateSet,handleRepeatWorkout  }){
 const {id}=useParams();
 /* the url is "/workouts/:id" so we say i want only the id(ex:"5") instead of everything ex: { id: "5" }
   SAME AS:
@@ -22,6 +23,8 @@ const [volume,setVolume]=useState(null);
 useEffect( ()=>{
 setWorkoutId(id);
     },[setWorkoutId,id]);
+
+
 
 const onGetVolume= async(id)=>{
     const result= await handleGetVolume(id);
@@ -35,7 +38,7 @@ return ( <Container maxWidth="sm">
                      <Stack spacing={2}>
 <Typography variant="body2"> { workout?  workout.name: workout   }</Typography>
     {/*we use as parameters what is on the RIGHT side of the =  */}
-<ShowSetsComp  onDeleteSet={handleDeleteSet} exercisesList={exercisesList} setsList={setsList} />
+<SetsListComp  onDeleteSet={handleDeleteSet} onUpdateSet={handleUpdateSet} exercisesList={exercisesList} setsList={setsList} />
 {/* EVERYTHING THAT IS INSIDE {} MUST COME AS A PARAMETER TO THE FUNCTION */}
 <AddSetComp onAddSet= {handleAddSet} token={token}  exercisesList={exercisesList}    />
 
@@ -46,6 +49,9 @@ return ( <Container maxWidth="sm">
    <Button variant="contained" onClick={ ()=>handleDeleteWorkout(id) }>
         Delete workout
    </Button>
+   <Button variant="contained" onClick={ ()=>{ setVolume(null); handleRepeatWorkout(id); } }>
+           Repeat workout
+      </Button>
 
   <Button variant="contained" onClick={()=>onGetVolume(id)}>
       Get  volume
