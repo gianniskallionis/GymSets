@@ -15,7 +15,7 @@ import {
   Typography
 } from '@mui/material';
 
-function ProfilePage({ handleGetWeeklyVolume,handleLogOut,handleDeleteAccount                       }){
+function ProfilePage({ handleGetWeeklyVolume,handleLogOut,handleDeleteAccount, username                      }){
 
 const [weeklyVolume,setWeeklyVolume]=useState(null);
 
@@ -32,6 +32,8 @@ const [openDeleteWindow,setOpenDeleteWindow]=useState(false);
 return(
 <Container maxWidth="sm" sx={{ py: 3 }}>
      <Stack spacing={2} useFlexGap sx={{ minHeight: "calc(100vh - 120px)" }} >
+
+         <Typography sx={{textAlign:'center'}}  > user: {username}                </Typography>
 
   <Button variant="contained" onClick={()=>onGetWeeklyVolume()}>
       Get weekly  volume

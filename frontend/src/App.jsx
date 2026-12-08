@@ -27,7 +27,8 @@ async function fetcher( path,method,body,token){
             const fetch_answer_text= await fetch_answer.text() ;    /*  we have to wait for the fetch_answer.text() */
             const error_var= new Error("fetch's answer ok failed reason: "+ fetch_answer_text )
             error_var.status=fetch_answer.status;
-            throw error_var; } /*now fetcher throws an error with message + status  */
+            throw error_var;
+            } /*now fetcher throws an error with message + status  */
 
             const answer_text = await fetch_answer.text(); // if body = empty (delete), we send 0 .else we send json(body)
             if (!answer_text){return 0;}
@@ -44,6 +45,7 @@ const [date,setDate]=useState("");
 const [setsList,setSetsList]=useState([]);
 const navigate=useNavigate();
 const [loading,setLoading]=useState(false);
+const [username,setUsername]=useState(localStorage.getItem("username")  ); // everything that must be saved through reloads needs localStorage
 
 
 /**the header "Content-Type": "application/json" means the type of content(body) of what we send is JSON
@@ -64,7 +66,7 @@ const handleRegister= async (payload)=> {
     try{
         const dto_response = await fetcher("/auth/register","POST",payload,"")
             if (dto_response){console.log(dto_response);
-              navigate("/login"); return true;}
+              navigate("/login");   return true;}  //
             else{console.log("dto response not found");return false;}
                       }
                      catch (e){ onFetchError(e);   return e.status; }
@@ -78,6 +80,9 @@ const handleRegister= async (payload)=> {
      try {                         /*          path       ,method, body                         */
          const dto_response = await fetcher("/auth/login","POST",payload,"")
             if(dto_response){
+                setUsername(payload.username); // we set the username
+                localStorage.setItem ("username",payload.username); // we Save the username
+
                 setToken(dto_response.token);
                 localStorage.setItem("token",dto_response.token);
                 navigate("/workouts");
@@ -309,7 +314,12 @@ async function handleGetWeeklyVolume(){
 
       }
     const themeUsed= createTheme({
-        palette:{primary: theme==="pink" ?  { main: pink[500] }: { main: blue[500] }  }
+        palette:{primary: theme==="pink" ?  { main: pink[500] }: { main: blue[500] }  },
+        typography:{
+            fontFamily: "'Poppins', sans-serif",
+            h4: { fontWeight: 700 },
+             button: { textTransform: "none", fontWeight: 600 },
+            },
         });
 
 
@@ -345,7 +355,7 @@ return(
                     :   <Navigate to="/login" replace /> } />
 
                  <Route path="/profile"
-                 element={token ? <ProfilePage handleGetWeeklyVolume={handleGetWeeklyVolume} handleLogOut={handleLogOut}  handleDeleteAccount ={handleDeleteAccount}/>
+                 element={token ? <ProfilePage handleGetWeeklyVolume={handleGetWeeklyVolume} handleLogOut={handleLogOut}  handleDeleteAccount ={handleDeleteAccount} username={username}     />
 
                       :   <Navigate to="/login" replace /> } />
 
